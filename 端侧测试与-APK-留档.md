@@ -80,3 +80,21 @@
 
 - **PM 职责**：同步更新本规范页与分支规范页；在 PR 合入后组织版本号更新、正式签名打包、层 1 闸门验证、`SHA256SUMS.txt` 生成及 Release Notes 草稿拟定；就绪后将 **APK 路径与 SHA-256、层 1 实测证据、对应 `master` SHA 及 Release Notes 草稿** 交 PO 审定。
 - **PO 职责**：审定后执行 GitHub 打 Tag 与 `gh release create` 对外发布（PM 不直接对外发布 Release）。
+
+### 7. 阶段发布包与层 1 端侧闸门留档记录
+
+#### `v0.2.0-m2.1`（Pre-release · 2026-12-13）
+
+- **包标识与基线**：`com.stownest.app` · `versionCode 2` · `versionName 0.2.0-m2.1` · `master` 提交 `71ed2435285edaa243c9ef982681156bb35bb59b`（`71ed243`）
+- **发布附件清单与校验值**：
+  - `StowNest-v0.2.0-m2.1-android-release.apk`：`4277053` 字节，SHA-256：`e43cf93d4ac3a1fc123fca811c8395cff86c5256eb88af3de98334a951bddee2`
+  - `SHA256SUMS.txt`：`107` 字节（UTF-8 无 BOM / LF / 无本机路径），SHA-256：`849529b31d1e3de61906932f89b972954ef57920d753bb04f4d1bd391af5945f`
+- **正式发布证书公开信息**（长期正式密钥，无口令/私钥信息）：
+  - DN：`CN=StowNest Release, OU=Mobile, O=StowNest, C=CN` · RSA 4096（`SHA384withRSA`，有效期 `2026-12-13` ~ `2054-04-30`）· APK Signature Scheme v2
+  - 公开证书 SHA-256 指纹：`900e5db8cea455ffca9394afb34f41d2c648dccb7ec5725e980aaa5ecc44c8cf`（`90:0E:5D:B8:CE:A4:55:FF:CA:93:94:AF:B3:4F:41:D2:C6:48:DC:CB:7E:C5:72:5E:98:0A:AA:5E:CC:44:C8:CF`）
+- **层 1 端侧闸门实测结果（全部通过）**：
+  - `apksigner verify --verbose --print-certs`：PASS（v2 scheme=true，证书指纹精确匹配）
+  - 静态安全核查：`aapt2 dump badging` / `AndroidManifest.xml` 确认 `minSdkVersion=29` / `targetSdkVersion=35`、`debuggable` 0 命中、`usesCleartextTraffic` 0 命中；`assets/capacitor.config.json` 确认 `android.allowMixedContent=false`、`server.androidScheme=https` 且无开发代理 `server.url`
+  - 模拟器实测（AVD `Medium_Phone_API_37.0` / Android API 37；主选 `StowNest_API36_google` 加载旧快照持续 offline 超时后按预案切换备选）：
+    - 全新安装冷启动：`Status: ok`、`pidof` 存活、`logcat` 0 致命崩溃、`/proc/net/unix` 中 `webview_devtools_remote` 0 命中、UI 树 WebView 正常挂载且首屏截图非单色（`1080×2400`，86 种 RGB 色彩 / 85.44% 非纯黑纯白像素）；
+    - 同签名覆盖安装（不卸载直接 `adb install -r`）：`Success`，`firstInstallTime` 保持不变（`2026-12-13 02:28:23`）、`lastUpdateTime` 更新（`2026-12-13 02:28:49`），`am force-stop` 后冷重启存活、0 致命崩溃且 `webview_devtools_remote` 仍为 0 命中；测毕模拟器干净退出。
