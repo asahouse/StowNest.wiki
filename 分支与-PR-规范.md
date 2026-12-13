@@ -22,5 +22,11 @@
 
 ## 发布
 
-- 里程碑合入 `master` 后打 tag（`v0.x.0`）并发 GitHub Release，附「变更摘要 + 验证证据 + 已知遗留」。
-- Android 内测包随 Release 附 APK 校验值与构建信息（APK 本身不入 git，见端侧测试页）。
+- 阶段与里程碑合入 `master` 后，按阶段节奏打 tag 并发布 GitHub Release（`v0.2.0-m2.1` Pre-release → `v0.2.0-m2.2` Pre-release → `v0.2.0` Release → M3 语义化版本），附 5 段式中文 Release Notes（严禁包含内部 worker/dispatch/session ID）。
+- Android 内测包随 Release 仅允许附正式签名 Release APK（建议命名 `StowNest-<tag>-android-release.apk`）与 `SHA256SUMS.txt`；严禁上传 debug APK、keystore、签名口令、测试账号密码、API 密钥或本机绝对路径（APK 与校验/层 1 闸门规范详见[端侧测试与 APK 留档](端侧测试与-APK-留档)）。
+
+### 阶段发版与视觉基冻结协同纪律
+
+- **PR 合入与阶段发版分离**：版本号递增、Release 打包验证不得夹带在待合的功能/可用性 PR 中，避免干扰功能验收或污染视觉基线。
+- **视觉基冻结红线**：在涉及 golden 或渲染路径的待合 PR（如 D 组）合入 `master` 前，必须保持视觉基冻结；任何版本/打包相关 PR 不得提前修改 `apps/mobile` 渲染路径或打断待合 PR 的合入节奏。
+- **发版执行权责**：待合 PR 落入 `master` 后，由 PM 组织版本号递增（`versionCode` 严格单调递增、`versionName` 对齐 Tag）、正式签名打包、层 1 端侧闸门验证、`SHA256SUMS.txt` 与 Release Notes 草稿，并提交 **APK 路径、SHA-256、层 1 实测证据、对应 `master` SHA 及草稿** 给 PO 审定；正式 GitHub 打 Tag 与 `gh release create` 统一由 PO 执行（PM 不直接对外发布 Release）。
