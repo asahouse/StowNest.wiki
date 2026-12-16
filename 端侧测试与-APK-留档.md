@@ -43,7 +43,7 @@
 | 版本 / Tag | 类型 | 触发时机与阶段范围 |
 | :--- | :--- | :--- |
 | `v0.2.0-m2.1` | Pre-release | PR #60 与 PR #61 合入 `master` 后立即执行；覆盖阶段三迄今 P0 核心业务闭环与 P0 可用性（A/B/C/D 组 + 启动页 + 返回键守卫）阶段里程碑交付 |
-| `v0.2.0-m2.2` | Pre-release | PKG-05 二期 16 枚 SVG + PKG-06 单柜隐私 `V9` + 离线只读态完善合入后 |
+| `v0.2.0-m2.2` | Pre-release | 「搭空间」SpaceBuilder Phase B（空白家开局 + 一键示例家 + Step 1~3 向导 + 入口/权限统一 + 键盘/360dp 适配 + 数据来源标识）合入后单独发布；原 PKG-05 二期 16 枚图标 / PKG-06 单柜隐私 `V10` / 离线只读完善顺延 `v0.2.0-m2.3` |
 | `v0.2.0` | Release | M2 全部收口 |
 | M3 / 后续 | Release / Pre-release | 按语义化版本继续推进 |
 
@@ -82,6 +82,21 @@
 - **PO 职责**：审定后执行 GitHub 打 Tag 与 `gh release create` 对外发布（PM 不直接对外发布 Release）。
 
 ### 7. 阶段发布包与层 1 端侧闸门留档记录
+
+#### `v0.2.0-m2.2`（Pre-release · 2026-12-16）
+
+- **包标识与基线**：`com.stownest.app` · `versionCode 3` · `versionName 0.2.0-m2.2` · `master` 提交 `f39ce6827b7bd5a4870c899e543739ff09d519d9`（`f39ce68`）
+- **发布附件清单与校验值**：
+  - `StowNest-v0.2.0-m2.2-android-release.apk`：`4298354` 字节，SHA-256：`fb2779870753457b36c4792a111c0f38f173405de82c8d9a9d44e5fa50cab1ad`
+  - `SHA256SUMS.txt`：`107` 字节（UTF-8 无 BOM / LF / 仅纯文件名与哈希，无本机路径），SHA-256：`9067cbcc7201cec0e44397ff4bb1339ae4fceed2c600909511da88ff39219d41`
+- **正式发布证书公开信息**：同一套长期正式密钥（`CN=StowNest Release, OU=Mobile, O=StowNest, C=CN`，APK Signature Scheme v2，公开证书 SHA-256 指纹 `900e5db8cea455ffca9394afb34f41d2c648dccb7ec5725e980aaa5ecc44c8cf`）
+- **层 1 端侧闸门实测结果（全部通过）**：
+  - `apksigner verify --verbose --print-certs`：PASS（v2=true，指纹精确匹配）
+  - 静态安全核查：`package=com.stownest.app`、`versionCode 3`、`versionName 0.2.0-m2.2`、`minSdk 29`、`targetSdk 35`；`debuggable` / `usesCleartextTraffic` 0 命中；`allowMixedContent=false`、`androidScheme=https`
+  - 模拟器实测（AVD `Medium_Phone_API_37.0` / Android 17 / SDK 37 / 1080×2400 / WebView 145.0.7632.218）：冷启动 `Status: ok`（TotalTime 688ms）、`pidof` 存活、logcat 致命崩溃 0、`webview_devtools_remote` 0 命中、WebView 正常挂载且截图非单色（976 色）
+  - 同签名覆盖升级：先安装 `v0.2.0-m2.1` 正式包（`e43cf93d…`），不卸载 `adb install -r` 本版 → `Success`，`versionCode 2→3`、`firstInstallTime` 不变、`lastUpdateTime` 更新，升级后冷启动存活、0 致命崩溃、`webview_devtools_remote` 0 命中；测毕干净退出
+- **层 2 端侧冒烟（release 口径）**：A1 冷启动、A2 登录、E0-B 空家、E0-C 空房间、**E0-A 无屋企态转绿**（CTA 可点 → 新建首个屋企 → 实时同步恢复）、一键加载示例家、Step 1~3 主链路、重启持久化、升级保留状态全部 PASS（全程 0 致命崩溃、0 devtools）。
+- **说明**：「搭空间」SpaceBuilder 独立前置版本；含注册默认空白家、`layoutSource` 数据来源标识（`V9`）、创建家具 `rotationY` 与 `wall_cabinet` 默认高度修正。
 
 #### `v0.2.0-m2.1`（Pre-release · 2026-12-13）
 
